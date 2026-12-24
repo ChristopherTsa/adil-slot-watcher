@@ -38,7 +38,10 @@ def scrape() -> dict[str, list[str]]:
     found: dict[str, list[str]] = {}
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        page = browser.new_page(locale="fr-FR", user_agent=UA)
+        # the calendar opens new days at midnight browser time; CI runners are in UTC
+        page = browser.new_page(
+            locale="fr-FR", user_agent=UA, timezone_id="Europe/Paris"
+        )
         page.goto(URL, wait_until="networkidle", timeout=60_000)
         page.wait_for_selector(f"{CAL} td", state="attached", timeout=30_000)
         for _ in range(2):  # current month + next one
